@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard IA - Prospection Bancaire</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="glass-container">
+        <!-- HEADER -->
+        <header>
+            <div class="logo-area">
+                <div class="logo-icon">🔮</div>
+                <h2>IA Predict <br><span>Enterprise Edition (By Saad)</span></h2>
+            </div>
+            <nav>
+                <div class="status">🟢 Système Actif (Modèle Logistique)</div>
+            </nav>
+        </header>
+
+        <!-- MAIN LAYOUT -->
+        <main>
+            <!-- LE DASHBOARD A GAUCHE -->
+            <section class="dashboard-panel">
+                <h3>📊 Dashboard Analytique</h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h4>Métrique Clé</h4>
+                        <p class="big-number">78%</p>
+                        <p class="subtitle">Score de Rappel (Recall)</p>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Réussite Naturelle</h4>
+                        <p class="big-number">11%</p>
+                        <p class="subtitle">Clients qui achètent (Réalité)</p>
+                    </div>
+                    <div class="stat-card" style="grid-column: span 2;">
+                        <h4>Technologie Machine Learning Actuelle</h4>
+                        <p class="big-number" style="font-size: 1.5rem; margin-top:15px; color:#00ff88;">Cost-Sensitive</p>
+                        <p class="subtitle">Régression Logistique Pondérée</p>
+                    </div>
+                </div>
+                
+                <div class="info-box">
+                    <h4>Objectif Métier : Maximiser l'argent</h4>
+                    <p>Cette IA scanne les données du client en direct et applique une forte pénalité mathématique (class_weight='balanced') à elle-même pour s'assurer de capturer jusqu'à 80% des bons clients dans ses filets.</p>
+                </div>
+            </section>
+
+            <!-- LE SIMULATEUR A DROITE -->
+            <section class="simulator-panel">
+                <h3>🖥️ Simulateur Téléconseiller</h3>
+                <p>Simulez de vraies données clients "live" pour prédire sa décision finale avant même de raccrocher le téléphone.</p>
+                
+                <form id="predict-form">
+                    <div class="row-inputs">
+                        <div class="input-group">
+                            <label>Âge du prospect</label>
+                            <input type="number" id="age" name="age" value="35" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Durée du dernier appel (secondes)</label>
+                            <input type="number" id="duration" name="duration" value="250" required>
+                        </div>
+                    </div>
+
+                    <div class="row-inputs">
+                        <div class="input-group">
+                            <label>Métier</label>
+                            <select id="job" name="job">
+                                <option value="management">Management</option>
+                                <option value="technician">Technicien</option>
+                                <option value="entrepreneur">Entrepreneur</option>
+                                <option value="blue-collar">Ouvrier (Blue-collar)</option>
+                                <option value="retired">Retraité(e)</option>
+                                <option value="admin.">Administration</option>
+                                <option value="services">Services</option>
+                                <option value="student">Étudiant(e)</option>
+                                <option value="unemployed">Sans Emploi</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Statut Familial</label>
+                            <select id="marital" name="marital">
+                                <option value="married">Marié(e)</option>
+                                <option value="single" selected>Célibataire</option>
+                                <option value="divorced">Divorcé(e)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row-inputs">
+                        <div class="input-group">
+                            <label>Solde en Banque (€)</label>
+                            <input type="number" id="balance" name="balance" value="3500" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Crédit Immo en cours ?</label>
+                            <select id="housing" name="housing">
+                                <option value="yes">Oui</option>
+                                <option value="no" selected>Non</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-predict">⚡ Lancer le Détecteur de Ventes IA</button>
+                </form>
+
+                <div id="result-box" class="result-box hidden">
+                    <h3 id="result-text">Résultat...</h3>
+                    <p id="result-prob">Probabilité</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- SCRIPT POUR APPELER LE SERVEUR -->
+    <script>
+        document.getElementById('predict-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = document.querySelector('.btn-predict');
+            btn.innerText = "Calcul neuronal en cours...";
+            
+            const formData = new FormData(this);
+            
+            fetch('/predict', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                const resBox = document.getElementById('result-box');
+                const resText = document.getElementById('result-text');
+                const resProb = document.getElementById('result-prob');
+                
+                resBox.classList.remove('hidden');
+                
+                if (data.prediction === 'yes') {
+                    resBox.className = "result-box success";
+                    resText.innerText = "✅ FONCEZ ! Le contrat va être signé.";
+                    resProb.innerText = "La machine estime a " + data.prob + "% l'appétence du client pour l'offre bancaire.";
+                } else {
+                    resBox.className = "result-box danger";
+                    resText.innerText = "❌ Laissez Tomber... (Ne perdez pas 5 minutes)";
+                    resProb.innerText = "Risque massif de refus catégorique. (Probabilité OUI de seulement : " + data.prob + "%).";
+                }
+                btn.innerText = "⚡ Lancer le Détecteur de Ventes IA";
+            })
+            .catch(error => {
+                console.error(error);
+                btn.innerText = "Erreur ! Lancez app.py";
+            });
+        });
+    </script>
+</body>
+</html>

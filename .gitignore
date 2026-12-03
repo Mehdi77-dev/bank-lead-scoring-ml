@@ -1,0 +1,16 @@
+# Jupyter & Python caches
+.ipynb_checkpoints/
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+env/
+
+# Environment & IDE
+.env
+.vscode/
+.idea/
+.DS_Store
+
+# Unrelated course handout PDF
+TD_Avancé___Conception_d_un_Data_Warehouse (2) (1).pdf
